@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Кибербезопасность — проверь себя</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101827;color:white;font-family:Arial,sans-serif}
+header{background:linear-gradient(120deg,#123b70,#087e91);padding:35px 15px;text-align:center}
+main{max-width:800px;margin:25px auto;padding:15px}
+.card{background:#1d2b40;border-radius:15px;padding:18px;margin:15px 0}
+img{width:100%;height:170px;object-fit:cover;border-radius:10px}
+button{border:0;border-radius:9px;padding:13px 18px;margin:6px;background:#12a6b5;color:white;font-size:16px;cursor:pointer}
+button:hover{background:#087e91}
+.answers button{display:block;width:100%;text-align:left;background:#30445f}
+.answers button:disabled{opacity:.75;cursor:default}
+.hidden{display:none!important}
+#progress{height:10px;background:#34445a;border-radius:10px;overflow:hidden}
+#bar{height:100%;background:#16c5b7;width:0}
+</style>
+</head>
+<body>
+<header>
+<h1>Кибербезопасность</h1>
+<p>Проверь себя! Защити себя в интернете.</p>
+</header>
+<main>
+<section id="home">
+<h2>Сколько лет участнику?</h2>
+<p>Выбери возрастную категорию:</p>
+<div class="card">
+<img src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=900" alt="Компьютер">
+<h3>13–15 лет</h3><p>Безопасный интернет для школьников</p>
+<button data-age="0">Начать</button>
+</div>
+<div class="card">
+<img src="https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=900" alt="Кибербезопасность">
+<h3>16–18 лет</h3><p>Цифровая гигиена</p>
+<button data-age="1">Начать</button>
+</div>
+<div class="card">
+<img src="https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=900" alt="Технологии">
+<h3>19–22 года</h3><p>Киберзащита взрослой жизни</p>
+<button data-age="2">Начать</button>
+</div>
+</section>
+
+<section id="quiz" class="hidden">
+<h2 id="category"></h2>
+<div id="progress"><div id="bar"></div></div>
+<p id="number"></p>
+<div class="card">
+<img src="https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=900" alt="Иллюстрация кибербезопасности">
+<h3 id="question"></h3>
+<div id="answers" class="answers"></div>
+<p id="feedback"></p>
+<button id="next" class="hidden">Следующий вопрос</button>
+</div>
+</section>
+
+<section id="result" class="card hidden">
+<h2>Конец!</h2>
+<h3 id="score"></h3>
+<p id="message"></p>
+<button id="again">Пройти ещё раз</button>
+<button id="homeButton">На главную</button>
+</section>
+</main>
+
+<script>
+const quizzes=[
+{name:"Безопасный интернет для школьников",questions:[
+["Незнакомец просит твой пароль. Что делать?",["Отправить ему","Не сообщать пароль","Спросить у друзей"],1],
+["Пришло сообщение о выигрыше, хотя ты не участвовал. Что делать?",["Перейти по ссылке","Отправить данные","Не открывать ссылку"],2],
+["Незнакомец просит твой домашний адрес. Что делать?",["Не сообщать личные данные","Назвать адрес","Отправить фото дома"],0],
+["Какой пароль надёжнее?",["123456","qwerty","Сложный пароль из разных символов"],2],
+["Что делать при подозрительном сообщении?",["Сразу ответить","Показать взрослому и пожаловаться","Переслать всем"],1]
+]},
+{name:"Цифровая гигиена",questions:[
+["Как защитить аккаунт?",["Использовать двухфакторную защиту","Дать пароль другу","Поставить пароль 123"],0],
+["Что такое фишинг?",["Компьютерная игра","Попытка украсть данные через обман","Обновление телефона"],1],
+["Можно ли публиковать чужие личные фото без разрешения?",["Да","Только ночью","Нет"],2],
+["Где лучше хранить пароли?",["В открытом сообщении","В надёжном менеджере паролей","В комментариях"],1],
+["Что делать с подозрительной ссылкой?",["Не переходить по ней","Открыть и проверить","Отправить знакомым"],0]
+]},
+{name:"Киберзащита взрослой жизни",questions:[
+["Звонящий представился сотрудником банка и просит код из СМС. Что делать?",["Назвать код","Прервать разговор и позвонить в банк по официальному номеру","Отправить фото карты"],1],
+["Что нельзя публиковать в открытом доступе?",["Любимые фильмы","Погоду","Паспортные и банковские данные"],2],
+["Как безопаснее пользоваться общественным Wi-Fi?",["Не входить в банковские сервисы через неизвестную сеть","Отключить пароль телефона","Передать данные карты"],0],
+["Что делать при подозрительной операции по карте?",["Подождать неделю","Сразу связаться с банком","Написать данные карты в соцсети"],1],
+["Зачем обновлять программы?",["Чтобы занимали больше места","Чтобы менять обои","Чтобы исправлять ошибки и закрывать уязвимости"],2]
+]}
+];
+
+let age=0,step=0,score=0,answered=false;
+const $=id=>document.getElementById(id);
+function show(id){$(id).classList.remove("hidden")}
+function hide(id){$(id).classList.add("hidden")}
+
+function start(n){
+age=n;step=0;score=0;
+hide("home");hide("result");show("quiz");
+$("category").textContent=quizzes[age].name;
+render();
+}
+function render(){
+answered=false;
+const q=quizzes[age].questions[step];
+$("number").textContent="Вопрос "+(step+1)+" из 5";
+$("bar").style.width=(step*20)+"%";
+$("question").textContent=q[0];
+$("feedback").textContent="";
+hide("next");
+$("answers").innerHTML="";
+q[1].forEach((answer,i)=>{
+const b=document.createElement("button");
+b.textContent=["А. ","Б. ","В. "][i]+answer;
+b.addEventListener("click",()=>choose(i));
+$("answers").appendChild(b);
+});
+}
+function choose(i){
+if(answered)return;
+answered=true;
+const q=quizzes[age].questions[step];
+const buttons=$("answers").querySelectorAll("button");
+buttons.forEach((b,j)=>{
+b.disabled=true;
+if(j===q[2])b.style.background="#16834b";
+else if(j===i)b.style.background="#a43e48";
+});
+if(i===q[2]){
+score++;
+$("feedback").textContent="Правильно! Молодец!";
+}else{
+$("feedback").textContent="Неправильно. Правильный ответ: "+["А","Б","В"][q[2]]+".";
+}
+$("bar").style.width=((step+1)*20)+"%";
+$("next").textContent=step===4?"Результат":"Следующий вопрос";
+show("next");
+}
+function next(){
+if(!answered)return;
+step++;
+if(step===5){
+hide("quiz");show("result");
+$("score").textContent="Правильных ответов: "+score+" из 5";
+$("message").textContent=score===5?"Отличный результат! Ты хорошо знаешь правила безопасности.":"Продолжай изучать правила кибербезопасности!";
+}else render();
+}
+function home(){
+hide("quiz");hide("result");show("home");
+}
+document.querySelectorAll("[data-age]").forEach(b=>{
+b.addEventListener("click",()=>start(Number(b.dataset.age)));
+});
+$("next").addEventListener("click",next);
+$("again").addEventListener("click",()=>start(age));
+$("homeButton").addEventListener("click",home);
+</script>
+</body>
+</html>
